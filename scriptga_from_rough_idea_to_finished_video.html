@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScriptGA: from rough idea to finished video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f3ff;--surface:#fff;--ink:#1d1e20;--muted:#6d7081;--line:#e3def5;
+  --accent:#673de6;--accent-ink:#fff;--hover:#5025d1;--soft:#ebe4ff;--mark:#8c85ff;--mark-ink:#1d1e20;
+  --d:'DM Sans','Helvetica Neue',Arial,sans-serif;--s:'DM Sans',-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1d1e20;--surface:#262336;--ink:#f4f3fa;--muted:#a6a8b8;--line:#3b3656;
+    --accent:#8c85ff;--accent-ink:#1d1e20;--hover:#a59fff;--soft:rgba(140,133,255,.16)
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1d1e20;--surface:#262336;--ink:#f4f3fa;--muted:#a6a8b8;--line:#3b3656;
+  --accent:#8c85ff;--accent-ink:#1d1e20;--hover:#a59fff;--soft:rgba(140,133,255,.16)
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--s)}
+h1,h2,h3,.brand{font-family:var(--d)}
+button,label,input,select,textarea{font-family:var(--s)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;flex-wrap:wrap;gap:8px 16px}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.brand b{background:var(--mark);color:var(--mark-ink);padding:0 6px;border-radius:3px;margin-left:2px}
+nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 0}
+nav a{font:500 15px var(--s);text-decoration:none;margin-left:18px;color:var(--muted);padding:6px 0;border-bottom:2px solid transparent;transition:color .15s}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--accent);border-bottom-color:var(--accent)}
+#who{font:600 14px var(--s);color:var(--muted);margin-left:18px;display:inline-block;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+#who[hidden]{display:none}
+#authLink{color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:8px;padding:8px 14px;font-weight:600;box-shadow:0 1px 2px rgba(103,61,230,.18);transition:background-color .15s,border-color .15s}
+#authLink:hover{background:var(--soft);border-color:var(--accent)}
+.hero{padding:44px 0 36px}
+h1{font-size:clamp(38px,7vw,74px);line-height:1;letter-spacing:-.035em;font-weight:700;margin:0 0 18px;max-width:14ch}
+.lede{font-size:19px;color:var(--muted);max-width:56ch;margin:0 0 28px}
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input[type=text]{flex:1 1 260px;min-width:0}
+textarea{width:100%;min-height:130px;resize:vertical;font-size:16px}
+.btn{font:600 15px/1 var(--s);background:linear-gradient(180deg,#8159f0 0%,#673de6 55%,#5a31d6 100%);color:#fff;border:1px solid #5025d1;border-radius:8px;padding:14px 24px;cursor:pointer;text-shadow:0 1px 1px rgba(47,28,106,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 2px 4px rgba(80,37,209,.25),0 8px 18px -6px rgba(103,61,230,.55);transition:box-shadow .15s,transform .15s,border-color .15s,background-color .15s}
+.btn:hover{background:linear-gradient(180deg,#8d68f3 0%,#7348ec 55%,#5f35de 100%);transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 4px 8px rgba(80,37,209,.28),0 14px 26px -8px rgba(103,61,230,.65)}
+.btn:active{background:linear-gradient(180deg,#5a31d6,#5025d1);transform:translateY(0);box-shadow:inset 0 2px 4px rgba(47,28,106,.45)}
+.btn.ghost{background:linear-gradient(180deg,#fff,#f1ecff);color:var(--accent);border:1px solid var(--accent);text-shadow:none;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(103,61,230,.18)}
+.btn.ghost:hover{background:linear-gradient(180deg,#f7f3ff,#e4dcff);transform:translateY(-1px);box-shadow:inset 0 1px 0 #fff,0 8px 16px -8px rgba(103,61,230,.5)}
+.btn.ghost:active{background:linear-gradient(180deg,#e4dcff,#ede7ff);transform:translateY(0);box-shadow:inset 0 2px 3px rgba(103,61,230,.25)}
+.btn.sm{padding:9px 16px;font-size:14px;border-radius:7px}
+.btn:disabled,.btn:disabled:hover,.btn.ghost:disabled:hover{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;filter:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .btn.ghost{background:linear-gradient(180deg,#322d4a,#262336);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.4)}
+  :root:not([data-theme="light"]) .btn.ghost:hover{background:linear-gradient(180deg,#3d3760,#2f2a48)}
+}
+:root[data-theme="dark"] .btn.ghost{background:linear-gradient(180deg,#322d4a,#262336);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.4)}
+:root[data-theme="dark"] .btn.ghost:hover{background:linear-gradient(180deg,#3d3760,#2f2a48)}
+.hint{color:var(--muted);font-size:14px;margin:10px 0 0}
+section{padding:48px 0;border-top:1px solid var(--line)}
+.solo{border-top:0;padding-top:24px}
+h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.025em;line-height:1.1;margin:0 0 10px;font-weight:700}
+h3{font-weight:700}
+.sub{color:var(--muted);max-width:60ch;margin:0 0 24px}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+.hook{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--mark);border-radius:6px;padding:14px 16px}
+.hook small{display:block;font:600 13px var(--s);color:var(--muted);margin-bottom:4px}
+.hook p{margin:0 0 10px;font-size:17px;line-height:1.4}
+.empty{color:var(--muted);font-style:italic}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:820px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.board{grid-template-columns:1fr}}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:150px}
+.col h3{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between}
+.col h3 span{color:var(--muted);font-weight:600}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;margin-bottom:8px;font-size:15px;line-height:1.35}
+.card .mv{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.card button{font:500 12px var(--s);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:4px;padding:3px 8px;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.out h3{font-size:16px;margin:0 0 6px}
+.out ul{margin:0 0 16px;padding-left:20px}
+.out li{margin-bottom:6px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:8px}
+.flow div{border-top:3px solid var(--accent);padding-top:10px}
+.flow h3{margin:0 0 4px;font-size:18px}
+.flow p{margin:0;color:var(--muted);font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+.tiles a{display:block;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;transition:border-color .15s,transform .15s,box-shadow .15s}
+.tiles a:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(103,61,230,.5)}
+.tiles h3{margin:0 0 4px;font-size:18px}
+.tiles p{margin:0;color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
+main[hidden]{display:none}
+.auth{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:36px 0 56px;align-items:stretch}
+@media(max-width:800px){.auth{grid-template-columns:1fr}}
+.page{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.page h1{font-size:clamp(30px,5vw,46px);max-width:16ch;margin:0}
+.cue{border-left:5px solid var(--mark);padding:4px 0 4px 14px;margin:0;font-size:16px;color:var(--muted)}
+.cue b{display:block;font:600 14px var(--s);color:var(--ink);margin-bottom:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:28px}
+.panel h2{font-size:26px;margin:0 0 6px}
+.field{margin-bottom:16px}
+.field label{display:block;font:600 14px var(--s);margin-bottom:6px}
+.field input,.field select{width:100%}
+.err{color:#c0262d;font-size:14px;margin:6px 0 0;min-height:1em}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#ff8d92}}
+:root[data-theme="dark"] .err{color:#ff8d92}
+.panel .btn:not(.sm){width:100%;padding:13px}
+.gen{padding:36px 0 56px}
+.gform{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 14px}
+.scriptbox{min-height:400px;font:16px/1.6 var(--s);margin-top:12px}
+
+/* Video Studio & Post-Generation Editor */
+.vstudio{display:grid;grid-template-columns:1.05fr 0.95fr;gap:22px;align-items:start}
+@media(max-width:860px){.vstudio{grid-template-columns:1fr}}
+.stage-wrap{background:#12101c;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#vidCanvas{max-width:100%;max-height:430px;border-radius:8px;background:#19152b;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.vprog{width:100%;height:7px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden}
+.vprog-bar{height:100%;width:0%;background:linear-gradient(90deg,#8c85ff,#ffd166);transition:width .1s linear}
+.chk{display:flex;align-items:center;gap:8px;font:600 14px var(--s);cursor:pointer;user-select:none}
+.chk input{width:17px;height:17px;accent-color:var(--accent);margin:0}
+.scene-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.scene-pill{font:600 12px var(--s);padding:5px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted);cursor:pointer}
+.scene-pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dl-box{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--soft);border:1px solid var(--accent);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%}
+.dl-box[hidden]{display:none}
+.post-editor{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.post-editor[hidden]{display:none}
+.scene-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.scene-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+@media(max-width:640px){.scene-row{grid-template-columns:1fr}}
+.scene-badge{font:700 12px var(--s);padding:4px 8px;border-radius:6px;background:var(--soft);color:var(--accent);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#top" data-view="home">Script<b>GA</b></a>
+    <nav aria-label="Primary">
+      <a href="#top" data-view="home">Home</a>
+      <a href="#videoideas" data-view="videoideas">Video ideas</a>
+      <a href="#generate" data-view="generate">Generate</a>
+      <a href="#makevideo" data-view="makevideo">Make video</a>
+      <a href="#board" data-view="board">Board</a>
+      <a href="#repurpose" data-view="repurpose">Repurpose</a>
+      <span id="who" hidden></span>
+      <a href="#signin" id="authLink" data-view="signin">Sign in</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero" id="homehero">
+      <h1>Go from rough idea to finished video.</h1>
+      <p class="lede">ScriptGA is one workspace for planning, writing, assembling and polishing video. Generate hooks, write timed scripts, and render a cartoon video right in your browser.</p>
+      <div class="demo" id="ideas">
+        <div class="row">
+          <input type="text" id="topic" placeholder="Title or topic, e.g. cold brew coffee" aria-label="Title or topic">
+          <select id="aud" aria-label="Audience">
+            <option>beginners</option>
+            <option>busy professionals</option>
+            <option>students</option>
+            <option>small business owners</option>
+          </select>
+          <button class="btn" id="gen" type="button">Generate ideas</button>
+        </div>
+        <p class="hint">Hooks, formats and audience angles appear here. Save any idea to your board or jump straight to video creation.</p>
+        <div class="results" id="results"><p class="empty">Your ideas will show up here.</p></div>
+      </div>
+    </div>
+
+    <section id="flowsec">
+      <h2>One flow, four stages</h2>
+      <p class="sub">Every video moves through the same path. ScriptGA keeps each stage in the same place.</p>
+      <div class="flow">
+        <div><h3>Plan</h3><p>Find hooks, formats and angles for your audience.</p></div>
+        <div><h3>Write</h3><p>Turn the chosen title into a timed script.</p></div>
+        <div><h3>Assemble</h3><p>Generate AI scenes and cartoon backgrounds into a real video.</p></div>
+        <div><h3>Polish</h3><p>Edit scenes, repurpose and publish.</p></div>
+      </div>
+      <h2 style="margin-top:44px">Explore ScriptGA</h2>
+      <div class="tiles">
+        <a href="#videoideas" data-view="videoideas"><h3>Video ideas &rarr;</h3><p>Full concepts with titles, hooks and thumbnail ideas.</p></a>
+        <a href="#generate" data-view="generate"><h3>Script generator &rarr;</h3><p>Timed script outlines you can edit and copy.</p></a>
+        <a href="#makevideo" data-view="makevideo"><h3>Make real video &rarr;</h3><p>Turn any title into AI scenes with cartoon backgrounds.</p></a>
+        <a href="#board" data-view="board"><h3>Content board &rarr;</h3><p>Track ideas from Draft to Published.</p></a>
+        <a href="#repurpose" data-view="repurpose"><h3>Repurposing &rarr;</h3><p>Turn one script into hooks, captions and titles.</p></a>
+      </div>
+    </section>
+
+    <section id="videoideas" class="solo">
+      <h2>Video idea generator</h2>
+      <p class="sub">Share your title and goal. Get complete video concepts with a title, hook and thumbnail idea. Leave the title blank for a surprise.</p>
+      <div class="demo">
+        <div class="row">
+          <input type="text" id="vtopic" placeholder="Your title, e.g. home workouts" aria-label="Video title">
+          <select id="vgoal" aria-label="Goal">
+            <option value="views">Get more views</option>
+            <option value="teach">Teach something</option>
+            <option value="sell">Sell something</option>
+            <option value="community">Build a community</option>
+          </select>
+          <select id="vfmt" aria-label="Format">
+            <option>Any format</option>
+            <option>Tutorial</option>
+            <option>Storytelling</option>
+            <option>Listicle</option>
+            <option>Explainer</option>
+          </select>
+          <button class="btn" id="vgo" type="button">Generate video ideas</button>
+        </div>
+        <p class="hint">Select the button again for a fresh batch.</p>
+        <div class="results" id="vres"><p class="empty">Your video ideas will show up here.</p></div>
+      </div>
+    </section>
+
+    <section id="board" class="solo">
+      <h2>Content calendar and series board</h2>
+      <p class="sub">Track every idea from Draft to Scripted to Produced to Published. Use the arrows to move a card.</p>
+      <div class="row" style="margin-bottom:14px">
+        <input type="text" id="newCard" placeholder="Add a title to Draft" aria-label="New title">
+        <button class="btn ghost" id="addCard" type="button">Add idea</button>
+      </div>
+      <div class="board" id="boardEl"></div>
+    </section>
+
+    <section id="repurpose" class="solo">
+      <h2>Repurposing assistant</h2>
+      <p class="sub">Paste a script. Get short-form hooks, social captions, and thumbnail and title ideas.</p>
+      <div class="two">
+        <div>
+          <textarea id="script" aria-label="Script" placeholder="Paste your script here. Write at least a few sentences."></textarea>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="rep" type="button">Repurpose script</button>
+            <button class="btn ghost" id="sample" type="button">Use sample script</button>
+          </div>
+        </div>
+        <div class="out" id="repOut"><p class="empty">Short hooks, captions and titles will appear here.</p></div>
+      </div>
+      <p class="hint">This demo builds suggestions from the words in your script. The full workspace goes much deeper.</p>
+    </section>
+  </main>
+
+  <main id="generate" hidden>
+    <div class="gen">
+      <h1 style="font-size:clamp(32px,5vw,52px);max-width:20ch">Generate a script.</h1>
+      <p class="lede">Pick a title, format and length. Get a timed script outline you can edit, copy, or turn straight into a video.</p>
+      <div class="demo">
+        <div class="gform">
+          <div class="field"><label for="gtopic">Title</label><input type="text" id="gtopic" placeholder="e.g. cold brew coffee"></div>
+          <div class="field"><label for="gfmt">Format</label><select id="gfmt"><option>Tutorial</option><option>Storytelling</option><option>Listicle</option><option>Explainer</option></select></div>
+          <div class="field"><label for="gaud">Audience</label><select id="gaud"><option>beginners</option><option>busy professionals</option><option>students</option><option>small business owners</option></select></div>
+          <div class="field"><label for="gtone">Tone</label><select id="gtone"><option>Friendly</option><option>Authoritative</option><option>Playful</option></select></div>
+          <div class="field"><label for="glen">Length</label><select id="glen"><option value="1">1 minute</option><option value="3" selected>3 minutes</option><option value="8">8 minutes</option></select></div>
+        </div>
+        <p class="err" id="gErr"></p>
+        <button class="btn" id="gGo" type="button">Generate script</button>
+      </div>
+      <div id="gout" hidden>
+        <div class="row" style="margin-top:18px">
+          <button class="btn sm" id="gMakeVid" type="button">Make real video &rarr;</button>
+          <button class="btn ghost sm" id="gCopy" type="button">Copy script</button>
+          <button class="btn ghost sm" id="gSave" type="button">Save to board</button>
+          <button class="btn ghost sm" id="gRep" type="button">Repurpose this script</button>
+        </div>
+        <p class="hint" id="gMsg" role="status"></p>
+        <textarea id="gscript" class="scriptbox" aria-label="Generated script"></textarea>
+      </div>
+    </div>
+  </main>
+
+  <main id="makevideo" hidden>
+    <div class="gen">
+      <h1 style="font-size:clamp(32px,5vw,52px);max-width:20ch">Make a real video.</h1>
+      <p class="lede">Enter your video title. AI generates the scenes and matches cartoon backgrounds to your topic and style, with optional voiceover and <code>.mp4</code> export.</p>
+      <div id="vGateNotice" class="demo" style="margin-bottom:18px" hidden>
+        <p style="margin:0 0 10px"><strong>Signed-in workspace:</strong> Sign in to render and export downloadable videos and unlock the post-generation Video Editor.</p>
+        <button class="btn sm" type="button" data-view="signin">Sign in to continue</button>
+      </div>
+      <div class="vstudio">
+        <div class="demo">
+          <div class="field">
+            <label for="vtitle">Title</label>
+            <input type="text" id="vtitle" value="Cold Brew Coffee in 3 Simple Steps" placeholder="Enter your video title">
+          </div>
+          <div class="gform">
+            <div class="field">
+              <label for="vaspect">Aspect ratio</label>
+              <select id="vaspect">
+                <option value="16:9">16:9 Landscape (YouTube)</option>
+                <option value="9:16">9:16 Vertical (Shorts / Reels)</option>
+                <option value="1:1">1:1 Square (Social Feed)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vtheme">Cartoon style</label>
+              <select id="vtheme">
+                <option value="auto">Smart Match (From Title &amp; Topic)</option>
+                <option value="indigo">Comic Rocket &amp; Stars</option>
+                <option value="sunset">Toon Sunburst &amp; Clouds</option>
+                <option value="emerald">Jungle Toon Hills</option>
+                <option value="midnight">Cyber Toon Skyline</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vsec">Seconds per scene</label>
+              <select id="vsec">
+                <option value="3">3 seconds</option>
+                <option value="4" selected>4 seconds</option>
+                <option value="5">5 seconds</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="margin:6px 0 16px">
+            <label class="chk"><input type="checkbox" id="vvoice" checked> Read AI scenes aloud (browser voiceover)</label>
+          </div>
+          <div class="row">
+            <button class="btn" id="vGenAi" type="button">Generate AI scenes &amp; preview</button>
+            <button class="btn ghost" id="vExport" type="button">Render &amp; export video</button>
+            <button class="btn ghost sm" id="vStop" type="button" disabled>Stop</button>
+          </div>
+          <p class="hint" id="vStatus" role="status">Enter a title and click <b>Generate AI scenes &amp; preview</b> or <b>Render &amp; export video</b>.</p>
+        </div>
+
+        <div class="stage-wrap">
+          <canvas id="vidCanvas" width="960" height="540" aria-label="Video preview canvas"></canvas>
+          <div class="vprog" aria-hidden="true"><div class="vprog-bar" id="vBar"></div></div>
+          <div style="width:100%">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:#c7c3e6">
+              <span id="vSceneLabel">Scene 1</span>
+              <span id="vTimeLabel">0:00 / 0:16</span>
+            </div>
+            <div class="scene-pills" id="vPills"></div>
+          </div>
+            <div class="dl-box" id="vDlBox" hidden>
+              <div>
+                <strong style="display:block;font-size:15px">Your video is ready!</strong>
+                <span style="font-size:13px;color:var(--muted)" id="vDlMeta">Cartoon video exported</span>
+              </div>
+              <div class="row">
+                <a class="btn sm" id="vDlLink" href="#" download="scriptga-video.mp4" style="text-decoration:none">Download video (.mp4)</a>
+                <button class="btn ghost sm" id="vSaveBoard" type="button">Add to Produced</button>
+              </div>
+            </div>
+        </div>
+      </div>
+
+      <div class="post-editor" id="postEditor" hidden>
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2 style="font-size:24px;margin:0 0 4px">Post-Generation Video Editor</h2>
+            <p class="hint" style="margin:0">Edit AI-generated scenes, reorder or remove scenes, pick a caption card style or filter, and re-export.</p>
+          </div>
+          <div class="row">
+            <button class="btn ghost sm" id="peAddScene" type="button">+ Add AI scene</button>
+            <button class="btn sm" id="peReExport" type="button">Re-export edited video</button>
+          </div>
+        </div>
+        <div class="gform" style="margin-top:14px">
+          <div class="field">
+            <label for="peCaptionStyle">Caption style</label>
+            <select id="peCaptionStyle">
+              <option value="card">Cartoon Card</option>
+              <option value="bold">Bold Center</option>
+              <option value="subtitle">Bottom Subtitle</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="peFilter">Color grade</label>
+            <select id="peFilter">
+              <option value="none">Normal</option>
+              <option value="vivid">Vivid Pop</option>
+              <option value="warm">Warm Golden</option>
+              <option value="cool">Cool Crisp</option>
+            </select>
+          </div>
+        </div>
+        <div class="scene-list" id="peSceneList"></div>
+      </div>
+    </div>
+  </main>
+
+  <main id="signin" hidden>
+    <div class="auth">
+      <div class="page">
+        <h1>Pick up where your last idea left off.</h1>
+        <p class="cue"><b>Inside your workspace</b>Your board, scripts, AI video studio and post-generation editor are in one place.</p>
+      </div>
+      <div class="panel">
+        <form id="emailForm" novalidate>
+          <h2>Sign in</h2>
+          <p class="hint" style="margin:0 0 16px">Enter your email to sign in. It is saved in this browser only and is not verified.</p>
+          <div class="field">
+            <label for="aemail">Email</label>
+            <input type="email" id="aemail" autocomplete="email" placeholder="you@example.com">
+            <p class="err" id="eEmail"></p>
+          </div>
+          <button type="submit" class="btn">Sign in</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer>ScriptGA. Plan, write, assemble and polish in one place.</footer>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var STAGES = ['Draft','Scripted','Produced','Published'];
+  var VIEWS = {home:1, videoideas:1, generate:1, makevideo:1, board:1, repurpose:1, signin:1};
+  var currentView = 'home';
+  var pendingVideoDraft = null;
+  var user = null;
+  try{ user = localStorage.getItem('sga-user'); }catch(e){}
+
+  var DEF = [{t:'Why your morning routine fails',s:1},{t:'5 mistakes new editors make',s:0}];
+  var cards = [];
+  function bk(){ return user ? 'sga-board:'+user : 'sga-board'; }
+  function load(){
+    cards = DEF.map(function(c){ return {t:c.t, s:c.s}; });
+    try{
+      var sv = JSON.parse(localStorage.getItem(bk()));
+      if(Array.isArray(sv) && sv.length) cards = sv;
+    }catch(e){}
+  }
+  load();
+  function save(){ try{ localStorage.setItem(bk(), JSON.stringify(cards)); }catch(e){} }
+  function esc(s){
+    return String(s).replace(/[&<>"]/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+
+  function renderAuth(){
+    var a = $('authLink'), w = $('who');
+    if(user){
+      a.textContent = 'Sign out';
+      a.setAttribute('href','#top');
+      a.dataset.view = 'signout';
+      w.textContent = user;
+      w.hidden = false;
+    }else{
+      a.textContent = 'Sign in';
+      a.setAttribute('href','#signin');
+      a.dataset.view = 'signin';
+      w.hidden = true;
+      w.textContent = '';
+    }
+    updateVideoGateUI();
+  }
+
+  function setView(viewName){
+    if(vState.running) stopVideoRun('Stopped.');
+    var target = VIEWS[viewName] ? viewName : 'home';
+    if(target === 'signin' && user) target = 'home';
+    if(target === 'makevideo' && !user){
+      $('vGateNotice').hidden = false;
+      target = 'signin';
+    }
+    currentView = target;
+
+    var mainIds = ['top','generate','makevideo','signin'];
+    mainIds.forEach(function(id){
+      var el = $(id);
+      var show = (target === 'home' && id === 'top') || (target === id);
+      el.hidden = !show;
+      el.style.display = show ? '' : 'none';
+    });
+
+    if(target === 'home'){
+      ['homehero','flowsec','videoideas','board','repurpose'].forEach(function(secId){
+        var sEl = $(secId);
+        if(sEl){ sEl.hidden = false; sEl.style.display = ''; }
+      });
+    }
+
+    document.querySelectorAll('nav a[data-view]').forEach(function(a){
+      var av = a.getAttribute('data-view');
+      if(av === target) a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
+
+    if(target === 'makevideo'){
+      if(!aiScenes.length) generateAiScenesFromTitle($('vtitle').value);
+      refreshStaticPreview();
+      renderPostEditor();
+    }
+    if(target === 'signin') $('aemail').focus();
+    else if(target === 'generate') $('gtopic').focus();
+  }
+
+  function openMakeVideoWithTitle(title){
+    var clean = (title || '').trim() || 'Cold Brew Coffee in 3 Simple Steps';
+    $('vtitle').value = clean;
+    generateAiScenesFromTitle(clean);
+    if(!user){
+      pendingVideoDraft = clean;
+      setView('signin');
+      $('vGateNotice').hidden = false;
+      return;
+    }
+    setView('makevideo');
+  }
+
+  document.addEventListener('click',function(e){
+    var trigger = e.target.closest('[data-view]');
+    if(!trigger) return;
+    var v = trigger.getAttribute('data-view');
+    if(trigger.tagName === 'A') e.preventDefault();
+    if(v === 'signout'){
+      try{ localStorage.removeItem('sga-user'); }catch(x){}
+      user = null;
+      load();
+      renderBoard();
+      renderAuth();
+      setView('home');
+      return;
+    }
+    setView(v);
+  });
+
+  function renderBoard(){
+    var h = '';
+    STAGES.forEach(function(n,si){
+      var list = cards.map(function(c,i){ return {c:c,i:i}; }).filter(function(x){ return x.c.s === si; });
+      h += '<div class="col"><h3>'+n+'<span>'+list.length+'</span></h3>';
+      list.forEach(function(x){
+        h += '<div class="card">'+esc(x.c.t)+'<div class="mv">'
+          + (si > 0 ? '<button type="button" data-m="-1" data-i="'+x.i+'" aria-label="Move back">&larr; Back</button>' : '')
+          + (si < 3 ? '<button type="button" data-m="1" data-i="'+x.i+'" aria-label="Move forward">Next &rarr;</button>' : '<button type="button" data-d="'+x.i+'">Remove</button>')
+          + '<button type="button" data-vid="'+x.i+'">Make video</button>'
+          + '</div></div>';
+      });
+      h += '</div>';
+    });
+    $('boardEl').innerHTML = h;
+  }
+
+  $('boardEl').addEventListener('click',function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.m){ cards[+b.dataset.i].s += +b.dataset.m; save(); renderBoard(); }
+    else if(b.dataset.d){ cards.splice(+b.dataset.d,1); save(); renderBoard(); }
+    else if(b.dataset.vid !== undefined){ openMakeVideoWithTitle(cards[+b.dataset.vid].t); }
+  });
+
+  function addCard(t,stage){
+    t = String(t || '').trim();
+    if(!t) return;
+    cards.push({t:t, s:stage || 0});
+    save();
+    renderBoard();
+  }
+  $('addCard').onclick = function(){ addCard($('newCard').value,0); $('newCard').value = ''; };
+  $('newCard').addEventListener('keydown',function(e){ if(e.key === 'Enter') $('addCard').click(); });
+
+  function ideas(t,a){
+    return [
+      ['Tutorial','Learn '+t+' in 10 minutes, tailored for '+a+'.'],
+      ['Storytelling','I tested '+t+' for 30 days. Here is what actually changed.'],
+      ['Listicle','7 quick tips for '+a+' tackling '+t+'.'],
+      ['Explainer',t.charAt(0).toUpperCase()+t.slice(1)+', explained in plain language.'],
+      ['Myth buster','Stop believing this about '+t+'. It slows down your progress.'],
+      ['Audience angle','What '+a+' miss about '+t+', and the simple fix.']
+    ];
+  }
+  function gen(){
+    var t = $('topic').value.trim();
+    if(!t){ $('results').innerHTML = '<p class="empty">Enter a title first, like "cold brew coffee".</p>'; $('topic').focus(); return; }
+    var a = $('aud').value;
+    var list = ideas(t,a);
+    $('results').innerHTML = list.map(function(x,i){
+      return '<div class="hook"><small>'+x[0]+'</small><p>'+esc(x[1])+'</p><div class="row"><button type="button" class="btn ghost sm" data-s="'+i+'">Save to board</button><button type="button" class="btn ghost sm" data-mv="'+i+'">Make video</button></div></div>';
+    }).join('');
+    $('results').dataset.list = JSON.stringify(list.map(function(x){ return x[1]; }));
+  }
+  $('gen').onclick = gen;
+  $('topic').addEventListener('keydown',function(e){ if(e.key === 'Enter') gen(); });
+  $('results').addEventListener('click',function(e){
+    var l = JSON.parse($('results').dataset.list || '[]');
+    var b = e.target.closest('button[data-s]');
+    if(b){ addCard(l[+b.dataset.s],0); b.textContent = 'Saved to Draft'; b.disabled = true; return; }
+    var mv = e.target.closest('button[data-mv]');
+    if(mv){ openMakeVideoWithTitle(l[+mv.dataset.mv]); }
+  });
+
+  var STOP = 'about,after,again,because,before,being,could,every,first,from,have,just,like,more,most,much,never,only,other,really,should,still,than,that,their,them,then,there,these,they,this,those,through,very,were,what,when,where,which,while,with,would,your,you,the,and,for,are,but,not,all,can,was,has,had,its,one,out,get'.split(',');
+  function keywords(s){
+    var m = {};
+    (s.toLowerCase().match(/[a-z']{4,}/g) || []).forEach(function(w){
+      if(STOP.indexOf(w) < 0) m[w] = (m[w] || 0) + 1;
+    });
+    return Object.keys(m).sort(function(a,b){ return m[b] - m[a] || b.length - a.length; }).slice(0,4);
+  }
+  function rep(){
+    var s = $('script').value.trim();
+    var sents = (s.match(/[^.!?\n]+[.!?]?/g) || []).map(function(x){ return x.trim(); }).filter(function(x){ return x.split(' ').length > 3; });
+    if(sents.length < 3){ $('repOut').innerHTML = '<p class="empty">Add at least three sentences so there is something to break down.</p>'; return; }
+    var k = keywords(s), k1 = k[0] || 'this topic', k2 = k[1] || 'the key steps';
+    var shorts = [sents[0], sents[Math.floor(sents.length/2)], sents[sents.length-1]];
+    var li = function(a){ return '<ul>'+a.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul>'; };
+    $('repOut').innerHTML =
+      '<h3>Short-form hooks</h3>'+li(shorts.map(function(x,i){ return ['Open with: ','Mid-clip beat: ','Closer: '][i]+x; }))+
+      '<h3>Social captions</h3>'+li(['Everything I wish I knew about '+k1+' sooner.','Save this if '+k1+' and '+k2+' feel tricky.','Which part of '+k1+' should I cover next?'])+
+      '<h3>Titles and thumbnail text</h3>'+li(['The truth about '+k1, k1.charAt(0).toUpperCase()+k1.slice(1)+' + '+k2+': quick guide','Stop overlooking '+k1,'Thumbnail text: "'+k1.toUpperCase()+' FIX"']);
+  }
+  $('rep').onclick = rep;
+  $('sample').onclick = function(){
+    $('script').value = 'Most creators struggle with their morning routine because they plan it at night when tired. The fix is to design the routine around your first ten minutes, not your whole morning. Start by picking one anchor habit, like water or a brisk walk. Attach a second habit only after the anchor feels automatic. Steady habits work when the steps stay small and repeatable.';
+    rep();
+  };
+
+  $('emailForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var em = $('aemail').value.trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){
+      $('eEmail').textContent = 'Enter a valid email, like you@example.com.';
+      $('aemail').focus();
+      return;
+    }
+    $('eEmail').textContent = '';
+    try{ localStorage.setItem('sga-user',em); }catch(x){}
+    user = em;
+    load();
+    renderBoard();
+    renderAuth();
+    $('aemail').value = '';
+    if(pendingVideoDraft){
+      var dTitle = pendingVideoDraft;
+      pendingVideoDraft = null;
+      $('vtitle').value = dTitle;
+      generateAiScenesFromTitle(dTitle);
+      setView('makevideo');
+    }else{
+      setView('home');
+    }
+  });
+
+  var lastTitle = '', spoken = '', lastScenes = [];
+  function mmss(s){ return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
+  function genScript(){
+    var t = $('gtopic').value.trim();
+    if(!t){ $('gErr').textContent = 'Enter a title first, like "cold brew coffee".'; $('gtopic').focus(); return; }
+    $('gErr').textContent = '';
+    var f = $('gfmt').value, tone = $('gtone').value, len = +$('glen').value, a = $('gaud').value, T = t.charAt(0).toUpperCase()+t.slice(1);
+    var n = len <= 1 ? 3 : len <= 3 ? 4 : 6, total = len*60, hookS = len <= 1 ? 5 : 10, ctaS = len <= 1 ? 8 : 15, introS = len <= 1 ? 0 : 20;
+    var per = Math.floor((total - hookS - ctaS - introS)/n), mins = len === 1 ? 'one minute' : len+' minutes';
+    var hooks = {
+      Tutorial:'Learn '+t+' in '+mins+' with a clear step-by-step path.',
+      Storytelling:'I tested '+t+' from scratch. Here is how the story unfolded.',
+      Listicle:n+' focused takeaways on '+t+' for '+a+'.',
+      Explainer:T+' is straightforward once you see how the pieces fit.'
+    };
+    var pts = {
+      Tutorial:['Prep your workspace for '+t,'Complete the first key step','Fix the top mistake early','Follow the core sequence','Add the final polish','Review the finished result'],
+      Storytelling:['How '+t+' started','The early roadblock','The first adjustment','The turning point','What changed','The main takeaway'],
+      Listicle:['Core foundation to start','Fast win for today','Efficiency boost','Common pitfall to skip','Pro-level habit','Next step to test'],
+      Explainer:['Plain-language definition','Why it matters to '+a,'How it works in practice','Everyday example','Frequent confusion','Summary and next step']
+    }[f].slice(0,n);
+    var intro = {Friendly:'Keep it simple and practical.',Authoritative:'Direct notes with zero filler.',Playful:'Fun, fast and easy to follow.'}[tone];
+    var cta = {Friendly:'Follow for more videos and share what you want to see next.',Authoritative:'Subscribe for more practical breakdowns.',Playful:'Hit follow and let me know which step you try first.'}[tone];
+    var at = 0, out = 'TITLE: '+T+' ('+f.toLowerCase()+' for '+a+')\nTONE: '+tone+'   LENGTH: about '+len+' min\n\n';
+    out += '['+mmss(at)+'] HOOK\n'+hooks[f]+'\n\n'; at += hookS;
+    if(introS){ out += '['+mmss(at)+'] INTRO\nFocus: '+T+'. '+intro+'\n\n'; at += introS; }
+    pts.forEach(function(p,i){
+      out += '['+mmss(at)+'] SCENE '+(i+1)+': '+p+'\nNarration: '+p+'\nVisual: Cartoon scene matched to '+t+'\n\n';
+      at += per;
+    });
+    out += '['+mmss(at)+'] CALL TO ACTION\n'+cta+'\n';
+    lastTitle = T;
+    spoken = hooks[f]+' '+pts.map(function(p){ return p+'.'; }).join(' ')+' '+cta;
+    lastScenes = [hooks[f]].concat(pts).concat([cta]);
+    $('gout').hidden = false;
+    $('gscript').value = out;
+    $('gMsg').textContent = '';
+  }
+  $('gGo').onclick = genScript;
+  $('gtopic').addEventListener('keydown',function(e){ if(e.key === 'Enter') genScript(); });
+  $('gCopy').onclick = function(){
+    var ta = $('gscript');
+    try{
+      ta.select();
+      document.execCommand('copy');
+      $('gMsg').textContent = 'Script copied.';
+    }catch(x){
+      $('gMsg').textContent = 'Select the text and copy it manually.';
+    }
+  };
+  $('gSave').onclick = function(){ addCard(lastTitle || 'Untitled Script',1); $('gMsg').textContent = 'Saved to Scripted on your board.'; };
+  $('gRep').onclick = function(){ $('script').value = spoken; setView('repurpose'); rep(); };
+  $('gMakeVid').onclick = function(){
+    var t = $('gtopic').value.trim() || lastTitle || 'ScriptGA Video';
+    $('vtitle').value = t;
+    if(lastScenes.length) aiScenes = lastScenes.slice();
+    else generateAiScenesFromTitle(t);
+    if(!user){ pendingVideoDraft = t; setView('signin'); $('vGateNotice').hidden = false; return; }
+    setView('makevideo');
+    renderPostEditor();
+    refreshStaticPreview();
+  };
+
+  /* ================= AI VIDEO MAKER & CARTOON BACKGROUNDS ================= */
+  var THEMES = {
+    indigo:{label:'Comic Rocket & Stars',bg1:'#231651',bg2:'#673de6',toonBg:'#342075',toonAccent:'#ffd166',toonSecondary:'#ff70a6',toonHill:'#1b1040',inkOutline:'#120b29',pill:'#ffd166',pillInk:'#1d1e20',text:'#ffffff',sub:'#efeaff'},
+    sunset:{label:'Toon Sunburst & Clouds',bg1:'#4a154b',bg2:'#ff6b6b',toonBg:'#ff8e53',toonAccent:'#ffe66d',toonSecondary:'#4ecdc4',toonHill:'#6c2257',inkOutline:'#290a29',pill:'#ffe66d',pillInk:'#1d1e20',text:'#ffffff',sub:'#fff4e6'},
+    emerald:{label:'Jungle Toon Hills',bg1:'#0f3d3e',bg2:'#2ec4b6',toonBg:'#1b6b63',toonAccent:'#ffbf69',toonSecondary:'#cbf3f0',toonHill:'#0b2c2d',inkOutline:'#061a1b',pill:'#ffbf69',pillInk:'#0f2622',text:'#ffffff',sub:'#e6fffb'},
+    midnight:{label:'Cyber Toon Skyline',bg1:'#10182f',bg2:'#2b4c7e',toonBg:'#182647',toonAccent:'#56cfe1',toonSecondary:'#f7b801',toonHill:'#0a1021',inkOutline:'#050814',pill:'#56cfe1',pillInk:'#0c0f1d',text:'#f8fafc',sub:'#dbeafe'}
+  };
+  var ASPECTS = {'16:9':{w:960,h:540},'9:16':{w:540,h:960},'1:1':{w:720,h:720}};
+  var aiScenes = [];
+  var postEditorUnlocked = false;
+  var vState = {running:false,raf:0,recorder:null,chunks:[],dlUrl:null,previewIdx:0};
+
+  function detectVideoContext(titleText, sceneText){
+    var combined = (String(titleText || '')+' '+String(sceneText || '')).toLowerCase();
+    var motif = 'idea';
+    var autoTheme = 'indigo';
+    if(/\b(turtle|tortoise|shell|reptile|slow|steady|ocean|sea)\b/.test(combined)){
+      motif = 'turtle'; autoTheme = 'emerald';
+    }else if(/\b(coffee|espresso|latte|brew|food|meal|cook|kitchen|recipe|bake|drink|tea|snack|eat)\b/.test(combined)){
+      motif = 'food'; autoTheme = 'sunset';
+    }else if(/\b(workout|fitness|gym|run|exercise|health|sport|yoga|strength|routine|habit|morning)\b/.test(combined)){
+      motif = 'fitness'; autoTheme = 'emerald';
+    }else if(/\b(code|ai|tech|software|data|app|digital|cyber|web|video|edit|camera|tool|system)\b/.test(combined)){
+      motif = 'tech'; autoTheme = 'midnight';
+    }else if(/\b(travel|trip|nature|forest|mountain|beach|city|world|place|adventure|explore|outdoor)\b/.test(combined)){
+      motif = 'travel'; autoTheme = 'emerald';
+    }else if(/\b(money|business|sales|grow|growth|finance|invest|brand|market|profit|client)\b/.test(combined)){
+      motif = 'growth'; autoTheme = 'indigo';
+    }
+    var sel = $('vtheme') ? $('vtheme').value : 'auto';
+    var themeKey = (sel && sel !== 'auto' && THEMES[sel]) ? sel : autoTheme;
+    return {motif:motif, themeKey:themeKey, theme:THEMES[themeKey] || THEMES.indigo};
+  }
+
+  function generateAiScenesFromTitle(titleText){
+    var t = String(titleText || '').trim() || 'Cold Brew Coffee in 3 Simple Steps';
+    var T = t.charAt(0).toUpperCase() + t.slice(1);
+    var ctx = detectVideoContext(T, '');
+    var templates = {
+      food:[
+        T+' — fresh flavors made simple.',
+        'Start with quality ingredients and clean prep for '+t+'.',
+        'Dial in the timing and balance so every batch hits.',
+        'Serve it up and share your favorite twist!'
+      ],
+      fitness:[
+        T+' — build steady energy one step at a time.',
+        'Warm up smoothly and focus on clean form for '+t+'.',
+        'Keep the pace consistent without burning out.',
+        'Lock in the habit and keep moving forward!'
+      ],
+      tech:[
+        T+' — smart tools and fast workflows.',
+        'Map out the setup for '+t+' in plain steps.',
+        'Automate the repetitive parts and keep control.',
+        'Ship a cleaner result in less time!'
+      ],
+      travel:[
+        T+' — new views and memorable moments.',
+        'Set the route for '+t+' with smart planning.',
+        'Spot the hidden details along the way.',
+        'Capture the moment and save the memory!'
+      ],
+      growth:[
+        T+' — clear moves that compound over time.',
+        'Spot the real bottleneck behind '+t+'.',
+        'Focus on high-impact actions that scale.',
+        'Track what works and double down!'
+      ],
+      idea:[
+        T+' — from spark to standout visual story.',
+        'Set the core premise for '+t+' right away.',
+        'Show the key steps in a clean, visual flow.',
+        'Wrap up with a clear takeaway your viewers remember!'
+      ]
+    };
+    aiScenes = (templates[ctx.motif] || templates.idea).slice();
+    vState.previewIdx = 0;
+  }
+
+  function updateVideoGateUI(){
+    var signedIn = Boolean(user);
+    $('vGateNotice').hidden = signedIn;
+    $('vExport').disabled = !signedIn;
+    if($('peReExport')) $('peReExport').disabled = !signedIn;
+    if(!signedIn){
+      $('postEditor').hidden = true;
+      $('vStatus').innerHTML = 'Sign in to render and export downloadable videos and open the post-generation Video Editor.';
+    }
+  }
+
+  function setCanvasAspect(){
+    var dim = ASPECTS[$('vaspect').value] || ASPECTS['16:9'];
+    var c = $('vidCanvas');
+    c.width = dim.w;
+    c.height = dim.h;
+  }
+
+  function wrapLines(ctx,text,maxW){
+    var words = String(text || '').split(/\s+/), lines = [], line = '';
+    words.forEach(function(w){
+      if(!w) return;
+      var test = line ? line+' '+w : w;
+      if(ctx.measureText(test).width > maxW && line){ lines.push(line); line = w; }
+      else line = test;
+    });
+    if(line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+
+  function applyCanvasFilter(ctx,filterKey){
+    if(filterKey === 'vivid') ctx.filter = 'saturate(1.35) contrast(1.08)';
+    else if(filterKey === 'warm') ctx.filter = 'sepia(0.22) saturate(1.25)';
+    else if(filterKey === 'cool') ctx.filter = 'hue-rotate(12deg) saturate(1.15)';
+    else ctx.filter = 'none';
+  }
+
+  function drawCartoonBackground(ctx,w,h,th,sceneIdx,progress,info){
+    var motif = info.motif;
+    var unit = Math.min(w,h);
+    var bob = Math.sin((sceneIdx+progress)*Math.PI*2)*(unit*0.018);
+    var driftX = Math.cos((sceneIdx+progress)*Math.PI)*(unit*0.035);
+    var outlineW = Math.max(3,unit*0.006);
+
+    var sky = ctx.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,th.bg1);
+    sky.addColorStop(0.55,th.toonBg);
+    sky.addColorStop(1,th.bg2);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0,0,w,h);
+
+    if(info.themeKey === 'midnight'){
+      ctx.save();
+      ctx.fillStyle = 'rgba(86,207,225,0.08)';
+      var bCount = 7, bw = w/bCount;
+      for(var bi=0;bi<bCount;bi++){
+        var bh = h*(0.28+((bi*37+sceneIdx*19)%35)/100);
+        ctx.fillRect(bi*bw+8,h-bh,bw-16,bh);
+      }
+      ctx.restore();
+    }else{
+      ctx.save();
+      ctx.translate(w*0.5,h*0.48);
+      ctx.rotate((sceneIdx*0.45)+progress*0.25);
+      var rayCount = 12;
+      for(var r=0;r<rayCount;r++){
+        ctx.beginPath();
+        ctx.moveTo(0,0);
+        var a1 = (r/rayCount)*Math.PI*2;
+        var a2 = ((r+0.45)/rayCount)*Math.PI*2;
+        var rad = Math.max(w,h)*1.15;
+        ctx.lineTo(Math.cos(a1)*rad,Math.sin(a1)*rad);
+        ctx.lineTo(Math.cos(a2)*rad,Math.sin(a2)*rad);
+        ctx.closePath();
+        ctx.fillStyle = r%2 === 0 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.06)';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    var emX = w*0.8+driftX*0.5, emY = h*0.2+bob*0.6, emR = unit*0.095;
+    ctx.save();
+    ctx.strokeStyle = th.inkOutline;
+    ctx.lineWidth = outlineW;
+    ctx.fillStyle = th.toonAccent;
+    ctx.beginPath();
+    ctx.arc(emX,emY,emR,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    if(motif === 'growth'){
+      ctx.beginPath();
+      ctx.moveTo(emX-emR*0.35,emY+emR*0.25);
+      ctx.lineTo(emX,emY-emR*0.35);
+      ctx.lineTo(emX+emR*0.35,emY+emR*0.25);
+      ctx.stroke();
+    }else{
+      ctx.fillStyle = th.inkOutline;
+      ctx.beginPath();
+      ctx.arc(emX-emR*0.3,emY-emR*0.12,emR*0.1,0,Math.PI*2);
+      ctx.arc(emX+emR*0.3,emY-emR*0.12,emR*0.1,0,Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(emX,emY+emR*0.12,emR*0.35,0.15*Math.PI,0.85*Math.PI);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    function drawCloud(cx,cy,scale){
+      ctx.save();
+      ctx.translate(cx,cy);
+      ctx.scale(scale,scale);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = th.inkOutline;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(-28,8,22,0,Math.PI*2);
+      ctx.arc(0,-4,30,0,Math.PI*2);
+      ctx.arc(28,6,22,0,Math.PI*2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    var cloudScale = Math.max(0.85,unit/620);
+    drawCloud(w*0.18+driftX,h*0.22-bob*0.4,cloudScale);
+    drawCloud(w*0.72-driftX*0.7,h*0.74+bob*0.5,cloudScale*0.9);
+
+    if(motif === 'turtle'){
+      // Comic New York street + skyline + crosswalk + yellow cabs + comic sound bursts
+      ctx.save();
+      ctx.strokeStyle = th.inkOutline;
+      ctx.lineWidth = Math.max(2.5,outlineW*0.75);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Comic skyline buildings in background
+      var towers = [
+        {x:w*0.04,y:h*0.18,wt:w*0.11,ht:h*0.52,fill:'#cbd5e1'},
+        {x:w*0.16,y:h*0.28,wt:w*0.12,ht:h*0.42,fill:'#e2e8f0'},
+        {x:w*0.72,y:h*0.24,wt:w*0.12,ht:h*0.46,fill:'#cbd5e1'},
+        {x:w*0.85,y:h*0.15,wt:w*0.12,ht:h*0.55,fill:'#94a3b8'}
+      ];
+      towers.forEach(function(tw){
+        ctx.fillStyle = tw.fill;
+        ctx.fillRect(tw.x,tw.y,tw.wt,tw.ht);
+        ctx.strokeRect(tw.x,tw.y,tw.wt,tw.ht);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        for(var wy=tw.y+14;wy<tw.y+tw.ht-24;wy+=22){
+          for(var wx=tw.x+10;wx<tw.x+tw.wt-16;wx+=18){
+            ctx.fillRect(wx,wy,9,11);
+          }
+        }
+      });
+
+      // Comic road & crosswalk stripes
+      var roadTop = h*0.64;
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(0,roadTop,w,h-roadTop);
+      ctx.strokeRect(0,roadTop,w,h-roadTop);
+      ctx.fillStyle = '#f8fafc';
+      for(var sx=-20;sx<w+40;sx+=56){
+        ctx.fillRect(sx,roadTop+10,28,12);
+      }
+
+      // Helper for comic yellow cab
+      function drawCab(cx,cy,scale,dir){
+        ctx.save();
+        ctx.translate(cx,cy);
+        ctx.scale(scale*dir,scale);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.roundRect(-48,-22,96,34,10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.roundRect(-28,-42,54,22,8);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-20,-36,18,12);
+        ctx.fillRect(4,-36,16,12);
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(-26,14,12,0,Math.PI*2);
+        ctx.arc(26,14,12,0,Math.PI*2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      var cabScale = Math.max(0.75,unit/680);
+      drawCab(w*0.18+driftX*0.6,roadTop+22,cabScale,1);
+      drawCab(w*0.84-driftX*0.6,roadTop+18,cabScale*0.92,-1);
+
+      // Comic sound-effect callouts (HONK! / BEEP!)
+      var sfxList = [
+        {lbl:'HONK!',x:w*0.24,y:h*0.42+bob*0.5,rot:-0.14,bg:'#fde047'},
+        {lbl:'BEEP!',x:w*0.76,y:h*0.38-bob*0.5,rot:0.14,bg:'#fb7185'}
+      ];
+      sfxList.forEach(function(sf){
+        ctx.save();
+        ctx.translate(sf.x,sf.y);
+        ctx.rotate(sf.rot);
+        ctx.fillStyle = sf.bg;
+        ctx.fillRect(-44,-18,88,32);
+        ctx.strokeRect(-44,-18,88,32);
+        ctx.fillStyle = th.inkOutline;
+        ctx.font = '800 15px "DM Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sf.lbl,0,0);
+        ctx.restore();
+      });
+
+      // Second baby turtle holding a mini map/flag
+      var bx = w*0.26 - driftX*0.5, by2 = h*0.74 - bob*0.4, br = unit*0.052;
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.arc(bx+br*1.05,by2-br*0.08,br*0.36,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = th.inkOutline;
+      ctx.beginPath();
+      ctx.arc(bx+br*1.15,by2-br*0.15,br*0.09,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#fb923c';
+      ctx.beginPath();
+      ctx.arc(bx,by2+br*0.1,br*0.85,Math.PI,0,false);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      var tx = w*0.52+driftX*0.8, ty = h*0.68+bob*0.8, tr = unit*0.125;
+      ctx.save();
+      ctx.strokeStyle = th.inkOutline;
+      ctx.lineWidth = outlineW;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Back flippers
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.ellipse(tx-tr*0.78,ty+tr*0.42,tr*0.36,tr*0.2,0.55,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(tx+tr*0.58,ty+tr*0.56,tr*0.34,tr*0.18,-0.45,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+
+      // Front flippers
+      ctx.beginPath();
+      ctx.ellipse(tx-tr*0.88,ty-tr*0.16,tr*0.42,tr*0.22,-0.35,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(tx+tr*0.62,ty-tr*0.35,tr*0.38,tr*0.2,0.45,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+
+      // Turtle head & friendly face
+      var hx = tx+tr*1.08, hy = ty-tr*0.12, hr = tr*0.38;
+      ctx.beginPath();
+      ctx.arc(hx,hy,hr,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(hx+hr*0.22,hy-hr*0.22,hr*0.24,0,Math.PI*2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = th.inkOutline;
+      ctx.beginPath();
+      ctx.arc(hx+hr*0.28,hy-hr*0.22,hr*0.11,0,Math.PI*2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(hx+hr*0.22,hy+hr*0.16,hr*0.36,0.12*Math.PI,0.78*Math.PI);
+      ctx.stroke();
+
+      // Domed cartoon shell with hexagonal-style scute markings
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(tx,ty+tr*0.12,tr*0.92,Math.PI,0,false);
+      ctx.quadraticCurveTo(tx+tr*0.92,ty+tr*0.45,tx,ty+tr*0.45);
+      ctx.quadraticCurveTo(tx-tr*0.92,ty+tr*0.45,tx-tr*0.92,ty+tr*0.12);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = th.toonAccent;
+      ctx.beginPath();
+      ctx.moveTo(tx,ty-tr*0.58);
+      ctx.lineTo(tx+tr*0.42,ty-tr*0.25);
+      ctx.lineTo(tx+tr*0.28,ty+tr*0.22);
+      ctx.lineTo(tx-tr*0.28,ty+tr*0.22);
+      ctx.lineTo(tx-tr*0.42,ty-tr*0.25);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }else{
+      // Comic skyline + scene props + callout burst for other topics
+      ctx.save();
+      ctx.strokeStyle = th.inkOutline;
+      ctx.lineWidth = Math.max(2.5,outlineW*0.75);
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      for(var idxB=0;idxB<6;idxB++){
+        var bW = w/6;
+        var bH = h*(0.24+((idxB*29+sceneIdx*17)%32)/100);
+        ctx.fillRect(idxB*bW+10,h*0.75-bH,bW-20,bH);
+        ctx.strokeRect(idxB*bW+10,h*0.75-bH,bW-20,bH);
+      }
+
+      var badges = [
+        {x:w*0.2,y:h*0.42,r:unit*0.032,fill:th.toonSecondary,tag:'TOP!'},
+        {x:w*0.8,y:h*0.44,r:unit*0.028,fill:th.toonAccent,tag:'TIP!'},
+        {x:w*0.32,y:h*0.66,r:unit*0.024,fill:'#ffffff',tag:'GO!'}
+      ];
+      badges.forEach(function(bg,bi){
+        var by2 = bg.y + Math.cos((sceneIdx+progress)*Math.PI*2 + bi)*8;
+        ctx.fillStyle = bg.fill;
+        ctx.beginPath();
+        ctx.arc(bg.x,by2,bg.r,0,Math.PI*2);
+        ctx.fill(); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.fillStyle = th.toonHill;
+    ctx.strokeStyle = th.inkOutline;
+    ctx.lineWidth = outlineW;
+    ctx.beginPath();
+    ctx.moveTo(0,h);
+    ctx.quadraticCurveTo(w*0.28,h*0.74+bob,w*0.56,h*0.84-bob*0.5);
+    ctx.quadraticCurveTo(w*0.82,h*0.92+bob*0.4,w,h*0.78);
+    ctx.lineTo(w,h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFrame(sceneIdx,progress,totalScenes,scenes,opts){
+    var cfg = opts || {};
+    var c = $('vidCanvas'), ctx = c.getContext('2d'), w = c.width, h = c.height;
+    var title = $('vtitle').value.trim() || 'ScriptGA Video';
+    var text = scenes[sceneIdx] || '';
+    var info = detectVideoContext(title,text);
+    var th = info.theme;
+    var captionStyle = cfg.captionStyle || ($('peCaptionStyle') ? $('peCaptionStyle').value : 'card');
+    var filterKey = cfg.filter || ($('peFilter') ? $('peFilter').value : 'none');
+
+    ctx.save();
+    applyCanvasFilter(ctx,filterKey);
+    drawCartoonBackground(ctx,w,h,th,sceneIdx,progress,info);
+
+    var pad = Math.round(w*0.07);
+    ctx.fillStyle = th.pill;
+    ctx.fillRect(pad,pad,134,32);
+    ctx.fillStyle = th.pillInk;
+    ctx.font = '700 13px "DM Sans", sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SCENE '+(sceneIdx+1)+' / '+totalScenes,pad+12,pad+16);
+
+    ctx.fillStyle = th.sub;
+    ctx.font = '600 15px "DM Sans", sans-serif';
+    var shortTitle = title.length > 42 ? title.slice(0,39)+'...' : title;
+    ctx.fillText(shortTitle,pad+148,pad+16);
+
+    var ease = Math.min(1,progress*3.5);
+    var slideY = (1-ease)*22;
+    ctx.save();
+    ctx.globalAlpha = ease;
+    var fontSize = w < 600 ? 30 : 36;
+    ctx.font = '700 '+fontSize+'px "DM Sans", sans-serif';
+    var lines = wrapLines(ctx,text,w-pad*2-36);
+    var lineH = fontSize*1.28;
+    var blockH = lines.length*lineH;
+    var startY = captionStyle === 'subtitle' ? h-pad-blockH-36 : (h-blockH)/2+slideY;
+
+    if(captionStyle === 'card'){
+      ctx.fillStyle = 'rgba(18,16,28,0.72)';
+      ctx.fillRect(pad-12,startY-18,w-pad*2+24,blockH+36);
+      ctx.strokeStyle = th.pill;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(pad-12,startY-18,w-pad*2+24,blockH+36);
+    }
+
+    ctx.fillStyle = th.text;
+    ctx.textBaseline = 'top';
+    lines.forEach(function(ln,li){
+      var tx = captionStyle === 'bold' ? (w-ctx.measureText(ln).width)/2 : pad+6;
+      ctx.fillText(ln,tx,startY+li*lineH);
+    });
+    ctx.restore();
+
+    var barY = h-pad;
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.fillRect(pad,barY,w-pad*2,6);
+    var overall = (sceneIdx+progress)/totalScenes;
+    ctx.fillStyle = th.pill;
+    ctx.fillRect(pad,barY,(w-pad*2)*overall,6);
+    ctx.restore();
+  }
+
+  function updateScenePills(scenes,activeIdx){
+    $('vPills').innerHTML = scenes.map(function(s,i){
+      return '<button type="button" class="scene-pill'+(i===activeIdx?' active':'')+'" data-pi="'+i+'">Scene '+(i+1)+'</button>';
+    }).join('');
+    var sec = +$('vsec').value;
+    $('vSceneLabel').textContent = 'Scene '+(activeIdx+1)+' of '+scenes.length;
+    $('vTimeLabel').textContent = mmss(activeIdx*sec)+' / '+mmss(scenes.length*sec);
+  }
+
+  function refreshStaticPreview(){
+    if(vState.running) return;
+    if(!aiScenes.length) generateAiScenesFromTitle($('vtitle').value);
+    setCanvasAspect();
+    var idx = Math.min(vState.previewIdx,aiScenes.length-1);
+    drawFrame(idx,1,aiScenes.length,aiScenes);
+    updateScenePills(aiScenes,idx);
+    $('vBar').style.width = '0%';
+  }
+
+  $('vPills').addEventListener('click',function(e){
+    var b = e.target.closest('button[data-pi]');
+    if(!b || vState.running) return;
+    vState.previewIdx = +b.dataset.pi;
+    refreshStaticPreview();
+  });
+  ['vtitle','vaspect','vtheme','vsec'].forEach(function(id){
+    $(id).addEventListener('input',function(){
+      if(id === 'vtitle') generateAiScenesFromTitle($('vtitle').value);
+      refreshStaticPreview();
+      if(postEditorUnlocked && user) renderPostEditor();
+    });
+    $(id).addEventListener('change',function(){
+      if(id === 'vtitle') generateAiScenesFromTitle($('vtitle').value);
+      refreshStaticPreview();
+      if(postEditorUnlocked && user) renderPostEditor();
+    });
+  });
+  ['peCaptionStyle','peFilter'].forEach(function(id){
+    $(id).addEventListener('change',refreshStaticPreview);
+  });
+
+  function renderPostEditor(){
+    if(!user || !postEditorUnlocked){ $('postEditor').hidden = true; return; }
+    $('postEditor').hidden = false;
+    $('peSceneList').innerHTML = aiScenes.map(function(sc,i){
+      return '<div class="scene-row">'
+        + '<span class="scene-badge">Scene '+(i+1)+'</span>'
+        + '<input type="text" data-pe-edit="'+i+'" value="'+esc(sc)+'" aria-label="Scene '+(i+1)+' text">'
+        + '<div class="row">'
+        + (i > 0 ? '<button type="button" class="btn ghost sm" data-pe-up="'+i+'">&uarr;</button>' : '')
+        + (i < aiScenes.length-1 ? '<button type="button" class="btn ghost sm" data-pe-dn="'+i+'">&darr;</button>' : '')
+        + (aiScenes.length > 1 ? '<button type="button" class="btn ghost sm" data-pe-del="'+i+'">Delete</button>' : '')
+        + '</div></div>';
+    }).join('');
+  }
+
+  $('peSceneList').addEventListener('input',function(e){
+    var inp = e.target.closest('input[data-pe-edit]');
+    if(!inp) return;
+    aiScenes[+inp.dataset.peEdit] = inp.value;
+    vState.previewIdx = +inp.dataset.peEdit;
+    refreshStaticPreview();
+  });
+  $('peSceneList').addEventListener('click',function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.peUp !== undefined){
+      var i = +b.dataset.peUp, tmp = aiScenes[i-1];
+      aiScenes[i-1] = aiScenes[i]; aiScenes[i] = tmp;
+      vState.previewIdx = i-1;
+    }else if(b.dataset.peDn !== undefined){
+      var j = +b.dataset.peDn, tmp2 = aiScenes[j+1];
+      aiScenes[j+1] = aiScenes[j]; aiScenes[j] = tmp2;
+      vState.previewIdx = j+1;
+    }else if(b.dataset.peDel !== undefined){
+      aiScenes.splice(+b.dataset.peDel,1);
+      vState.previewIdx = 0;
+    }
+    renderPostEditor();
+    refreshStaticPreview();
+  });
+  $('peAddScene').onclick = function(){
+    var t = $('vtitle').value.trim() || 'your topic';
+    aiScenes.push('Extra scene '+(aiScenes.length+1)+': key takeaway on '+t+'.');
+    vState.previewIdx = aiScenes.length-1;
+    renderPostEditor();
+    refreshStaticPreview();
+  };
+
+  function stopVideoRun(msg){
+    vState.running = false;
+    cancelAnimationFrame(vState.raf);
+    if(window.speechSynthesis) try{ window.speechSynthesis.cancel(); }catch(e){}
+    if(vState.recorder && vState.recorder.state !== 'inactive'){
+      try{
+        if(typeof vState.recorder.requestData === 'function') vState.recorder.requestData();
+        vState.recorder.stop();
+      }catch(e){}
+    }
+    $('vGenAi').disabled = false;
+    if(user) $('vExport').disabled = false;
+    $('vStop').disabled = true;
+    if(msg) $('vStatus').innerHTML = msg;
+  }
+
+  function triggerVideoDownload(url,filename){
+    if(!url){
+      $('vStatus').innerHTML = 'No video file available yet. Render &amp; export first.';
+      return;
+    }
+    try{
+      var tmp = document.createElement('a');
+      tmp.href = url;
+      tmp.download = filename || 'scriptga-video.mp4';
+      tmp.rel = 'noopener';
+      tmp.style.display = 'none';
+      document.body.appendChild(tmp);
+      tmp.click();
+      setTimeout(function(){
+        if(tmp.parentNode) tmp.parentNode.removeChild(tmp);
+      },1200);
+      $('vStatus').innerHTML = 'Downloading <b>'+esc(filename || 'scriptga-video.mp4')+'</b>...';
+    }catch(err){
+      try{
+        window.open(url,'_blank','noopener');
+        $('vStatus').innerHTML = 'Opened video in a new tab—use its download option to save.';
+      }catch(openErr){
+        $('vStatus').innerHTML = 'Download was blocked by the preview frame. Try opening the preview in a full browser tab.';
+      }
+    }
+  }
+
+  $('vDlLink').addEventListener('click',function(e){
+    e.preventDefault();
+    var fname = $('vDlLink').getAttribute('download') || 'scriptga-video.mp4';
+    triggerVideoDownload(vState.dlUrl || $('vDlLink').href,fname);
+  });
+
+  function runVideo(recordMode){
+    if(vState.running) return;
+    if(recordMode && !user){
+      pendingVideoDraft = $('vtitle').value.trim() || 'ScriptGA Video';
+      setView('signin');
+      $('vGateNotice').hidden = false;
+      return;
+    }
+    generateAiScenesFromTitle($('vtitle').value);
+    setCanvasAspect();
+    var scenes = aiScenes.slice();
+    var secPerScene = +$('vsec').value;
+    var totalMs = scenes.length*secPerScene*1000;
+    var useVoice = $('vvoice').checked && ('speechSynthesis' in window);
+
+    vState.running = true;
+    vState.chunks = [];
+    $('vDlBox').hidden = true;
+    $('vGenAi').disabled = true;
+    $('vExport').disabled = true;
+    $('vStop').disabled = false;
+
+    if(recordMode){
+      if(!('MediaRecorder' in window)){
+        stopVideoRun('Your browser does not support video recording. Try Chrome, Edge, or Firefox.');
+        return;
+      }
+      try{
+        var stream = $('vidCanvas').captureStream(30);
+        var mimeCandidates = [
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+          'video/mp4;codecs=avc1',
+          'video/mp4',
+          'video/webm;codecs=vp9',
+          'video/webm'
+        ];
+        var mime = '';
+        for(var mi=0;mi<mimeCandidates.length;mi++){
+          if(MediaRecorder.isTypeSupported(mimeCandidates[mi])){
+            mime = mimeCandidates[mi];
+            break;
+          }
+        }
+        var isMp4 = mime.indexOf('video/mp4') === 0;
+        var ext = isMp4 ? '.mp4' : '.webm';
+        var blobType = mime ? mime.split(';')[0] : (isMp4 ? 'video/mp4' : 'video/webm');
+        vState.recorder = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream);
+        vState.recorder.ondataavailable = function(ev){ if(ev.data && ev.data.size > 0) vState.chunks.push(ev.data); };
+        vState.recorder.onstop = function(){
+          if(!vState.chunks.length) return;
+          var blob = new Blob(vState.chunks,{type:blobType});
+          if(vState.dlUrl) URL.revokeObjectURL(vState.dlUrl);
+          vState.dlUrl = URL.createObjectURL(blob);
+          var slug = ($('vtitle').value.trim() || 'scriptga-video').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+          var fileName = (slug || 'scriptga-video')+ext;
+          $('vDlLink').href = vState.dlUrl;
+          $('vDlLink').download = fileName;
+          $('vDlLink').textContent = 'Download video ('+ext+')';
+          $('vDlMeta').textContent = $('vaspect').value+' • '+scenes.length+' AI cartoon scenes ('+ext.slice(1).toUpperCase()+')';
+          $('vDlBox').hidden = false;
+          postEditorUnlocked = true;
+          renderPostEditor();
+          $('vStatus').innerHTML = '<b>Video ready!</b> Click <b>Download video ('+ext+')</b> or edit scenes below.';
+        };
+        vState.recorder.start(200);
+        $('vStatus').innerHTML = '<b>Generating &amp; recording cartoon video...</b> Keep this tab open until all '+scenes.length+' scenes finish.';
+      }catch(err){
+        stopVideoRun('Could not start video recorder in this browser.');
+        return;
+      }
+    }else{
+      $('vStatus').innerHTML = '<b>Previewing AI cartoon scenes...</b>';
+    }
+
+    var startT = performance.now(), lastScene = -1;
+    function tick(now){
+      if(!vState.running) return;
+      var elapsed = now - startT;
+      if(elapsed >= totalMs){
+        drawFrame(scenes.length-1,1,scenes.length,scenes);
+        $('vBar').style.width = '100%';
+        stopVideoRun(recordMode ? 'Finalizing video file...' : 'Preview finished. Click <b>Render &amp; export video</b> to create and edit your video.');
+        return;
+      }
+      var rawIdx = elapsed/(secPerScene*1000);
+      var idx = Math.min(scenes.length-1,Math.floor(rawIdx));
+      var prog = rawIdx - idx;
+      drawFrame(idx,prog,scenes.length,scenes);
+      $('vBar').style.width = ((elapsed/totalMs)*100).toFixed(1)+'%';
+
+      if(idx !== lastScene){
+        lastScene = idx;
+        vState.previewIdx = idx;
+        updateScenePills(scenes,idx);
+        $('vTimeLabel').textContent = mmss(Math.floor(elapsed/1000))+' / '+mmss(scenes.length*secPerScene);
+        if(useVoice){
+          try{
+            window.speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance(scenes[idx]);
+            u.rate = 1.05;
+            window.speechSynthesis.speak(u);
+          }catch(e){}
+        }
+      }
+      vState.raf = requestAnimationFrame(tick);
+    }
+    vState.raf = requestAnimationFrame(tick);
+  }
+
+  $('vGenAi').onclick = function(){ runVideo(false); };
+  $('vExport').onclick = function(){ runVideo(true); };
+  $('peReExport').onclick = function(){ runVideo(true); };
+  $('vStop').onclick = function(){ stopVideoRun('Stopped.'); };
+  $('vSaveBoard').onclick = function(){
+    addCard($('vtitle').value.trim() || 'Cartoon Video',2);
+    $('vSaveBoard').textContent = 'Added to Produced';
+    $('vSaveBoard').disabled = true;
+  };
+
+  /* ================= VIDEO IDEAS ================= */
+  var vList = [];
+  var VT = [
+    {f:'Tutorial',ti:function(t){ return 'How to start '+t+' with a clear plan'; },h:function(t){ return 'Skip the guesswork and get moving on '+t+'.'; },th:'Before and after split with bold text "START HERE"'},
+    {f:'Tutorial',ti:function(t){ return 'The 5-minute '+t+' walkthrough'; },h:function(t){ return 'Five focused minutes on '+t+'.'; },th:'Clock beside finished result'},
+    {f:'Storytelling',ti:function(t){ return 'I tried '+t+' for 30 days'; },h:function(t){ return 'Day 30 looked completely different from day 1.'; },th:'Day 1 and Day 30 side by side'},
+    {f:'Storytelling',ti:function(t){ return 'What I learned after a full week of '+t; },h:function(t){ return 'One week of '+t+' changed how I approach it.'; },th:'Arrow pointing to key moment'},
+    {f:'Listicle',ti:function(t){ return '7 quick moves for '+t; },h:function(t){ return 'Seven crisp ideas for '+t+'.'; },th:'Bold number 7 with icons'},
+    {f:'Explainer',ti:function(t){ return t.charAt(0).toUpperCase()+t.slice(1)+', explained clearly'; },h:function(t){ return 'How '+t+' works without the jargon.'; },th:'Simple flow diagram'}
+  ];
+  var VW = {views:'Built to be clicked and shared.',teach:'Built to be saved and rewatched.',sell:'Ends with a direct call to action.',community:'Ends with a prompt that sparks replies.'};
+  var VP = ['home workouts','budget travel','meal prep','learning guitar','productivity','small business marketing','photography','personal finance'];
+  function genVideo(){
+    var t = $('vtopic').value.trim(), rand = !t;
+    if(rand) t = VP[Math.floor(Math.random()*VP.length)];
+    var f = $('vfmt').value, g = $('vgoal').value;
+    var pool = VT.filter(function(x){ return f === 'Any format' || x.f === f; });
+    vList = pool.slice(0,6).map(function(x){
+      return {t:t, f:x.f, title:x.ti(t), hook:x.h(t), thumb:x.th, why:VW[g]};
+    });
+    var sm = 'style="font-size:15px;color:var(--muted);margin:0 0 6px"';
+    $('vres').innerHTML = (rand ? '<p class="hint" style="grid-column:1/-1;margin:0">Surprise title: <b>'+esc(t)+'</b></p>' : '')
+      + vList.map(function(v,i){
+          return '<div class="hook"><small>'+v.f+'</small><p style="font:600 18px/1.3 var(--s)">'+esc(v.title)+'</p><p '+sm+'><b>Hook:</b> '+esc(v.hook)+'</p><p '+sm+'><b>Thumbnail:</b> '+esc(v.thumb)+'</p><p '+sm+'><b>Why it works:</b> '+esc(v.why)+'</p><div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" data-vs="'+i+'">Save to board</button><button type="button" class="btn ghost sm" data-vw="'+i+'">Write script</button><button type="button" class="btn ghost sm" data-vm="'+i+'">Make video</button></div></div>';
+        }).join('');
+  }
+  $('vgo').onclick = genVideo;
+  $('vtopic').addEventListener('keydown',function(e){ if(e.key === 'Enter') genVideo(); });
+  $('vres').addEventListener('click',function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.vs !== undefined){ addCard(vList[+b.dataset.vs].title,0); b.textContent = 'Saved to Draft'; b.disabled = true; }
+    else if(b.dataset.vw !== undefined){ var v = vList[+b.dataset.vw]; $('gtopic').value = v.t; $('gfmt').value = v.f; setView('generate'); }
+    else if(b.dataset.vm !== undefined){ openMakeVideoWithTitle(vList[+b.dataset.vm].title); }
+  });
+
+  renderAuth();
+  renderBoard();
+  generateAiScenesFromTitle($('vtitle').value);
+  setView('home');
+})();
+</script>
+</body>
+</html>
